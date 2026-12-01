@@ -16,10 +16,9 @@ import {
     localizeValidation,
 } from './i18n.js';
 import { getModelPolicy, getTierSupport } from './model-policy.js';
-import { getModelTierOptions, replaceTierOptions, renderTierGuidance } from './tier-options.js';
+import { getModelTierOptions, replaceTierOptions, renderTierGuidanceContent } from './tier-options.js';
 import { createLogSettingsUi } from './log-settings-ui.js';
 import { mountExtensionSettings } from './extension-settings.js';
-import { bindExtensionTheme } from './theme.js';
 import { showExtensionConfirm } from './dialog.js';
 import { isolatePanelEvents } from './panel-events.js';
 import {
@@ -79,9 +78,19 @@ function buildControls(localize) {
         button.append(createElement('i', { class: `fa-solid ${icon}`, 'aria-hidden': 'true' }));
         return button;
     };
-    const root = createElement('section', { id: 'vertex-paygo-settings', class: 'vertex-paygo-settings' });
+    const root = createElement('section', {
+        id: 'vertex-paygo-settings', class: 'vertex-paygo-settings vertex-paygo-api-settings',
+    });
 
     const tierRow = createElement('div', { class: 'vertex-paygo-row flex-container alignItemsCenter' });
+    const tierHeading = createElement('div', { class: 'vertex-paygo-tier-heading flex-container alignItemsCenter' });
+    const guideTitle = localize('vertex_paygo.tier.guide.summary');
+    const guideButton = createElement('button', {
+        type: 'button', class: 'vertex-paygo-tier-help interactable',
+        title: guideTitle, 'aria-label': guideTitle,
+        'aria-controls': 'vertex-paygo-tier-guide', 'aria-expanded': 'false',
+    });
+    guideButton.append(createElement('i', { class: 'fa-solid fa-circle-info fa-fw', 'aria-hidden': 'true' }));
     const tierLabel = createElement(
         'label',
         { for: 'vertex-paygo-tier', 'data-i18n': 'vertex_paygo.service_tier' },
@@ -92,9 +101,18 @@ function buildControls(localize) {
         const key = `vertex_paygo.tier.${tier}`;
         tierSelect.append(createElement('option', { value: tier, 'data-i18n': key }, localize(key)));
     }
-    tierRow.append(tierLabel, tierSelect);
+    tierHeading.append(guideButton, tierLabel);
+    tierRow.append(tierHeading, tierSelect);
 
-    const guidance = createElement('div', { class: 'vertex-paygo-guidance', 'aria-live': 'polite' });
+    const guide = createElement('div', { id: 'vertex-paygo-tier-guide', class: 'vertex-paygo-tier-guide', hidden: '' });
+    const guidance = createElement('div');
+    const tierInfo = createElement('small', { class: 'vertex-paygo-status', hidden: '' });
+    guide.append(guidance, tierInfo);
+    const setGuideOpen = open => {
+        guide.hidden = !open;
+        guideButton.setAttribute('aria-expanded', String(open));
+    };
+    guideButton.addEventListener('click', () => setGuideOpen(guide.hidden));
 
     const policyStatus = createElement('small', { class: 'vertex-paygo-status', 'aria-live': 'polite' });
 
@@ -120,7 +138,7 @@ function buildControls(localize) {
     const tierFixed = createElement('span', { id: 'vertex-paygo-tier-fixed', class: 'vertex-paygo-tier-fixed' });
     const tierRestore = createElement('button', { type: 'button', id: 'vertex-paygo-tier-restore', class: 'menu_button' }, localize('vertex_paygo.tier.restore_standard'));
     tierRow.append(tierFixed, tierRestore);
-    root.append(tierRow, guidance, policyStatus);
+    root.append(tierRow, policyStatus, guide);
 
     const settingsRoot = createElement('section', { id: 'vertex-paygo-general-settings', class: 'vertex-paygo-settings' });
     const displayGroup = createElement('div', { class: 'vertex-paygo-group', id: 'vertex-paygo-display-group' });
@@ -153,6 +171,8 @@ function buildControls(localize) {
         generalServerStatus,
         generalRetryButton,
         guidance,
+        setGuideOpen,
+        tierInfo,
         tierSelect,
         tierFixed,
         tierRestore,
@@ -197,11 +217,11 @@ export function createPayGoUi({
         onRetry: () => refreshHealth() });
     const regionContainer = regionInput.closest('.flex-container.flexFlowColumn') ?? regionInput.parentElement;
     regionContainer.after(controls.root);
-    const controlsTheme = bindExtensionTheme(controls.root, { skipBg: true });
     const disposeControlsEvents = isolatePanelEvents(controls.root);
 
     let state = readPersistedState(context);
     let lastModel = getModel();
+    let lastRenderedSource;
     let transitionPending = false;
     let revertingModel = false;
     let healthState = {
@@ -359,58 +379,64 @@ export function createPayGoUi({
         }
     }
 
-    function renderPolicyStatus(policy) {
-        controls.policyStatus.classList.remove('vertex-paygo-status--warning', 'vertex-paygo-status--error');
+    function setTierStatus({ notice = '', severity, info = '' }) {
+        const { policyStatus, tierInfo } = controls;
+        policyStatus.classList.toggle('vertex-paygo-status--warning', severity === 'warning');
+        policyStatus.classList.toggle('vertex-paygo-status--error', severity === 'error');
+        if (policyStatus.textContent !== notice) policyStatus.textContent = notice;
+        if (tierInfo.textContent !== info) tierInfo.textContent = info;
+        tierInfo.hidden = !info;
+    }
 
+    function renderPolicyStatus(policy, source) {
         if (!policy.model) {
-            controls.policyStatus.textContent = localize('vertex_paygo.status.model_unresolved');
+            setTierStatus({ notice: localize('vertex_paygo.status.model_unresolved') });
             return;
         }
 
         if (!policy.isGemini) {
-            controls.policyStatus.textContent = localize('vertex_paygo.status.non_gemini');
-            controls.policyStatus.classList.add('vertex-paygo-status--error');
+            setTierStatus({ notice: localize('vertex_paygo.status.non_gemini'), severity: 'error' });
             return;
         }
 
-        const support = state.tier === TIER.STANDARD ? null : getTierSupport(policy.model, state.tier, getSource());
+        const support = state.tier === TIER.STANDARD ? null : getTierSupport(policy.model, state.tier, source);
         if (support?.level === 'unverified') {
-            controls.policyStatus.textContent = localizeSupport(localize, support, state.tier);
-            controls.policyStatus.classList.add('vertex-paygo-status--warning');
+            setTierStatus({ notice: localizeSupport(localize, support, state.tier), severity: 'warning' });
             return;
         }
 
-        const validation = validatePluginState({ state, model: policy.model, region: getRegion(), source: getSource() });
+        const validation = validatePluginState({ state, model: policy.model, region: getRegion(), source });
         if (!validation.ok) {
-            controls.policyStatus.textContent = localize('vertex_paygo.status.blocked', {
-                message: localizeValidation(localize, validation, state),
-            });
-            controls.policyStatus.classList.add('vertex-paygo-status--error');
+            const notice = localize('vertex_paygo.status.blocked', { message: localizeValidation(localize, validation, state) });
+            setTierStatus({ notice, severity: 'error' });
             return;
         }
 
-        if (state.tier === TIER.STANDARD) {
-            controls.policyStatus.textContent = localize('vertex_paygo.status.native_standard');
-        } else {
-            controls.policyStatus.textContent = localize(getSource() === AI_STUDIO_SOURCE
-                ? 'vertex_paygo.ai_studio.status' : 'vertex_paygo.status.tier_global', {
+        const info = state.tier === TIER.STANDARD
+            ? localize('vertex_paygo.status.native_standard')
+            : localize(source === AI_STUDIO_SOURCE ? 'vertex_paygo.ai_studio.status' : 'vertex_paygo.status.tier_global', {
                 tier: getTierLabel(localize, state.tier),
             });
-        }
+        setTierStatus({ info });
     }
 
     function render() {
         if (destroyed) return;
         placementControl.render();
-        const aiStudio = getSource() === AI_STUDIO_SOURCE;
+        const source = getSource();
+        const aiStudio = source === AI_STUDIO_SOURCE;
+        if (source !== lastRenderedSource) {
+            controls.setGuideOpen(false);
+            lastRenderedSource = source;
+        }
 
         if (aiStudio && googleContainer && controls.root.parentElement !== googleContainer) {
             googleContainer.append(controls.root);
         } else if (!aiStudio && controls.root.previousElementSibling !== regionContainer) {
             regionContainer.after(controls.root);
         }
-        const policy = getModelPolicy(getModel(), getSource());
-        const choices = getModelTierOptions(policy.model, getSource());
+        const policy = getModelPolicy(getModel(), source);
+        const choices = getModelTierOptions(policy.model, source);
         const available = replaceTierOptions(controls.tierSelect, choices, { selected: state.tier, localize, documentRef: document });
         const single = choices.length === 1;
         controls.tierSelect.hidden = single;
@@ -419,8 +445,8 @@ export function createPayGoUi({
         controls.tierFixed.textContent = getTierLabel(localize, choices[0]?.tier ?? TIER.STANDARD);
         controls.tierRestore.hidden = !single || available || !policy.model;
         controls.tierRestore.disabled = transitionPending;
-        renderTierGuidance(controls.guidance, policy.model, getSource(), { localize, documentRef: document });
-        controls.root.dataset.active = String(isGoogleSource(getSource()));
+        renderTierGuidanceContent(controls.guidance, policy.model, source, { localize, showLead: false });
+        controls.root.dataset.active = String(isGoogleSource(source));
         controls.root.dataset.serverStatus = healthState.status;
         controls.settingsRoot.dataset.serverStatus = healthState.status;
         controls.generalServerStatus.textContent = localize(`vertex_paygo.server.state.${healthState.status}`);
@@ -440,7 +466,7 @@ export function createPayGoUi({
         controls.applyUpdateButton.disabled = updateBusy;
         controls.updateNotice.hidden = updateState.status !== 'idle';
         controls.updateStatus.textContent = describeUpdateState();
-        renderPolicyStatus(policy);
+        renderPolicyStatus(policy, source);
     }
 
     function componentLabel(component) {
@@ -1111,7 +1137,6 @@ export function createPayGoUi({
             placementControl.destroy();
             logSettings.destroy();
             unmountSettings();
-            controlsTheme.destroy();
             disposeControlsEvents();
             controls.root.remove();
         },

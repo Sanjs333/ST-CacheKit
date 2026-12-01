@@ -83,25 +83,39 @@ export function createCostContext({ getContext, idFactory = createConversationId
     function catalogPrices() {
         const catalog = getPricing();
         const today = new Date(now()).toISOString().slice(0, 10);
-        const entries = catalog.entries.flatMap(entry => {
-            if (!entry.validUntil || today <= entry.validUntil) return [entry];
-            const rate = normalizePrice(entry.afterExpiry);
-            // Scheduled catalog rates affect new requests; saved request prices
-            // and manual overrides retain their own values.
-            return rate ? [{ source: entry.source, model: entry.model, tier: entry.tier,
-                sourceUrl: entry.sourceUrl, ...rate }] : [];
-        });
+        const entries = new Map();
+        // Scheduled catalog rates affect new requests; saved request prices
+        // and manual overrides retain their own values.
+        for (const entry of catalog.entries) {
+            if (!entry.validUntil || today <= entry.validUntil) entries.set(priceKey(entry), entry);
+            else {
+                const rate = normalizePrice(entry.afterExpiry);
+                if (rate) entries.set(priceKey(entry), { source: entry.source, model: entry.model, tier: entry.tier,
+                    sourceUrl: entry.sourceUrl, ...rate });
+            }
+        }
+        // Apply Google-side migrations to the estimate only, not to the request.
+        for (const { source, model, target, effectiveFrom } of catalog.redirects ?? []) {
+            if (today < effectiveFrom) continue;
+            for (const tier of ['standard', 'flex', 'priority']) {
+                const key = priceKey({ source, model, tier });
+                const entry = entries.get(priceKey({ source, model: target, tier }));
+                if (entry) entries.set(key, { ...entry, model, billedModel: target });
+                else entries.delete(key); // Do not fall back to the old model's price.
+            }
+        }
         return { catalog, entries };
     }
 
     function getPrices() {
         const prices = {};
-        for (const entry of catalogPrices().entries) {
+        for (const entry of catalogPrices().entries.values()) {
             const base = normalizePrice(entry);
             prices[priceKey(entry)] = base;
             if (entry.source === 'vertexai') {
                 prices[priceKey({ ...entry, region: 'global' })] = base;
-                prices[priceKey({ ...entry, region: 'non-global' })] = regionalCatalogPrice(entry, { ...entry, region: 'non-global' });
+                prices[priceKey({ ...entry, region: 'non-global' })] = regionalCatalogPrice(entry,
+                    { ...entry, model: entry.billedModel ?? entry.model, region: 'non-global' });
             }
         }
         for (const [key, value] of Object.entries(settings().prices)) {
@@ -135,10 +149,11 @@ export function createCostContext({ getContext, idFactory = createConversationId
             ?? normalizePrice(settings().prices[priceKey({ ...key, region: '' })]);
         if (manual) return { source: 'manual', price: manual, region, regionMultiplier: 1 };
         const { catalog, entries } = catalogPrices();
-        const entry = entries.find(entry => priceKey(entry) === priceKey({ ...key, region: '' }));
-        return entry ? { source: 'catalog', price: regionalCatalogPrice(entry, key), region,
-            regionMultiplier: regionalPriceMultiplier(key), updatedAt: catalog.updatedAt,
-            validUntil: entry.validUntil, sourceUrl: entry.sourceUrl }
+        const entry = entries.get(priceKey({ ...key, region: '' }));
+        const rateKey = entry?.billedModel ? { ...key, model: entry.billedModel } : key;
+        return entry ? { source: 'catalog', price: regionalCatalogPrice(entry, rateKey), region,
+            regionMultiplier: regionalPriceMultiplier(rateKey), updatedAt: catalog.updatedAt,
+            ...(entry.billedModel ? { billedModel: entry.billedModel } : {}), validUntil: entry.validUntil, sourceUrl: entry.sourceUrl }
             : { source: 'missing', price: null, region, regionMultiplier: 1, updatedAt: catalog.updatedAt };
     }
     function setPrices(prices) {

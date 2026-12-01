@@ -186,6 +186,32 @@
 #vertex-paygo-settings [hidden] { display: none !important; }
 #vertex-paygo-settings .vertex-paygo-row { min-width: 0; }
 #vertex-paygo-settings .vertex-paygo-row select { min-width: 0; }
+
+#vertex-paygo-settings.vertex-paygo-api-settings {
+    gap: 4px;
+    margin: 0;
+    padding-block: 5px;
+}
+/* Let the row set the spacing instead of stacking native control margins. */
+.vertex-paygo-api-settings .vertex-paygo-row > :is(.text_pole, .menu_button) { margin-block: 0; }
+.vertex-paygo-api-settings .vertex-paygo-tier-fixed { line-height: inherit; }
+.vertex-paygo-api-settings .vertex-paygo-tier-heading { flex-wrap: nowrap; gap: 2px; }
+.vertex-paygo-api-settings .vertex-paygo-tier-help {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.vertex-paygo-api-settings .vertex-paygo-tier-help i { opacity: 0.55; }
+.vertex-paygo-api-settings .vertex-paygo-tier-help:is(:hover, :focus-visible, [aria-expanded="true"]) i { opacity: 1; }
+.vertex-paygo-api-settings .vertex-paygo-tier-guide { line-height: 1.4; }
+.vertex-paygo-api-settings .vertex-paygo-tier-guide > .vertex-paygo-status { margin-top: 3px; }
+/* Keep the empty live region mounted without reserving a row. */
+.vertex-paygo-api-settings > .vertex-paygo-status:empty { position: absolute; }
 #vertex-paygo-settings :is(.vertex-paygo-guidance, .vertex-paygo-status) {
     display: block;
     min-width: 0;

@@ -159,7 +159,26 @@ function parsePricing(pricing) {
             ...rate, ...(entry.validUntil ? { validUntil: entry.validUntil } : {}),
             ...(afterExpiry ? { afterExpiry: Object.freeze(afterExpiry) } : {}), sourceUrl: entry.sourceUrl });
     });
-    return Object.freeze({ updatedAt: pricing.updatedAt, currency: 'USD', unit: 'per_million_tokens', entries: Object.freeze(entries) });
+    let redirects;
+    if (Object.hasOwn(pricing, 'redirects')) {
+        if (!Array.isArray(pricing.redirects) || pricing.redirects.length > 256) invalid();
+        const sourceKeys = new Set();
+        const standardKey = (source, model) => priceKey({ source, model, tier: 'standard' });
+        redirects = pricing.redirects.map(rule => {
+            if (!isPlainObject(rule) || !['vertexai', 'makersuite'].includes(rule.source)
+                || typeof rule.model !== 'string' || !MODEL_ID_PATTERN.test(rule.model)
+                || typeof rule.target !== 'string' || !MODEL_ID_PATTERN.test(rule.target)
+                || !isCalendarDate(rule.effectiveFrom)) invalid();
+            const fromKey = standardKey(rule.source, rule.model);
+            if (sourceKeys.has(fromKey) || !keys.has(standardKey(rule.source, rule.target))) invalid();
+            sourceKeys.add(fromKey);
+            return Object.freeze({ source: rule.source, model: rule.model, target: rule.target, effectiveFrom: rule.effectiveFrom });
+        });
+        // Targets must be directly priced, not aliases (including self-redirects).
+        if (redirects.some(rule => sourceKeys.has(standardKey(rule.source, rule.target)))) invalid();
+    }
+    return Object.freeze({ updatedAt: pricing.updatedAt, currency: 'USD', unit: 'per_million_tokens',
+        ...(redirects ? { redirects: Object.freeze(redirects) } : {}), entries: Object.freeze(entries) });
 }
 
 function getUtf8Size(text) {

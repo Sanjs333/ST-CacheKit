@@ -932,6 +932,7 @@
     "vertex_paygo.pricing.catalog_updated": "价格表更新 {date}",
     "vertex_paygo.pricing.verified": "核验 {date}",
     "vertex_paygo.pricing.valid_until": "有效至 {date}",
+    "vertex_paygo.pricing.billed_model": "按 {model} 计价",
     "vertex_paygo.pricing.official_source": "官方来源",
     "vertex_paygo.pricing.connection_changed": "连接已变化，请确认当前模型的价格后重新操作。",
     "vertex_paygo.pricing.invalid_price": "请先选择连接与模型，再填写非负的输入、缓存和输出价格；长上下文价格须成组填写。",

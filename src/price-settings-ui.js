@@ -159,6 +159,7 @@ export function createPriceSettingsUi({ documentRef = globalThis.document, conte
             parts.push(t('region_adjustment', { multiplier: Number(info.regionMultiplier.toFixed(6)) }));
         }
         if (nativeSource() && info.updatedAt) parts.push(t(info.source === 'missing' ? 'catalog_updated' : 'verified', { date: info.updatedAt }));
+        if (nativeSource() && info.billedModel) parts.push(t('billed_model', { model: info.billedModel }));
         if (nativeSource() && info.validUntil) parts.push(t('valid_until', { date: info.validUntil }));
         priceMeta.replaceChildren(element(documentRef, 'span', '', parts.join(' · ')));
         if (nativeSource() && typeof info.sourceUrl === 'string' && info.sourceUrl.startsWith('https://')) {

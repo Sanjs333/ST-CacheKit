@@ -468,6 +468,7 @@ export const MESSAGES = Object.freeze({
     "vertex_paygo.pricing.catalog_updated": "Price table updated {date}",
     "vertex_paygo.pricing.verified": "Reviewed {date}",
     "vertex_paygo.pricing.valid_until": "Valid through {date}",
+    "vertex_paygo.pricing.billed_model": "Billed as {model}",
     "vertex_paygo.pricing.official_source": "Official source",
     "vertex_paygo.pricing.connection_changed": "Connection changed. Review the current model prices and try again.",
     "vertex_paygo.pricing.invalid_price": "Select a connection and model, then enter non-negative input, cached-input, and output rates. Fill long-context rates as a complete set.",

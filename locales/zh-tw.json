@@ -804,6 +804,7 @@
     "vertex_paygo.pricing.catalog_updated": "價格表更新 {date}",
     "vertex_paygo.pricing.verified": "核驗 {date}",
     "vertex_paygo.pricing.valid_until": "有效至 {date}",
+    "vertex_paygo.pricing.billed_model": "按 {model} 計價",
     "vertex_paygo.pricing.official_source": "官方來源",
     "vertex_paygo.pricing.connection_changed": "連線已變化，請確認當前模型的價格後重新操作。",
     "vertex_paygo.pricing.invalid_price": "請先選擇連線與模型，再填寫非負的輸入、快取和輸出價格；長上下文價格須成組填寫。",

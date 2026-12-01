@@ -81,17 +81,23 @@ export function renderTierGuidance(root, model, source, { localize, documentRef 
     if (!matchesTextElement(parts.summary, 'summary', summary, { class: 'vertex-paygo-tier-summary' })) {
         parts.summary.textContent = summary;
     }
-    const lines = tierGuidanceLines(model, source).map(line => ({ ...line, text: localize(line.key) }));
-    if (parts.content.childNodes.length === lines.length && lines.every((line, index) =>
-        matchesTextElement(parts.content.childNodes[index], 'small', line.text,
+    renderTierGuidanceContent(parts.content, model, source, { localize, documentRef });
+}
+
+export function renderTierGuidanceContent(content, model, source,
+    { localize, documentRef = globalThis.document, showLead = true } = {}) {
+    const lines = tierGuidanceLines(model, source)
+        .filter(line => showLead || line.kind !== 'lead')
+        .map(line => ({ ...line, text: localize(line.key) }));
+    if (content.childNodes.length === lines.length && lines.every((line, index) =>
+        matchesTextElement(content.childNodes[index], 'small', line.text,
             { class: 'vertex-paygo-tier-' + line.kind, 'data-tier-guidance': line.tier ?? line.kind }))) return;
-    for (const child of [...parts.content.children]) child.remove();
-    parts.content.textContent = '';
+    content.replaceChildren();
     for (const line of lines) {
         const row = documentRef.createElement('small');
         row.className = 'vertex-paygo-tier-' + line.kind;
         row.setAttribute('data-tier-guidance', line.tier ?? line.kind);
         row.textContent = line.text;
-        parts.content.append(row);
+        content.append(row);
     }
 }

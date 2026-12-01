@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-15",
+  "updatedAt": "2026-12-01",
   "sources": {
     "flex": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/flex-paygo",
     "priority": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo",
@@ -35,6 +35,7 @@
     ]
   },
   "knownModels": [
+    "gemini-4-neon",
     "gemini-4-hydrogen",
     "gemini-4-carbon",
     "gemini-4-argon",
@@ -54,9 +55,10 @@
     "gemini-2.5-flash-lite"
   ],
   "aiStudio": {
-    "updatedAt": "2026-11-15",
+    "updatedAt": "2026-12-01",
     "tiers": {
       "flex": [
+        "gemini-4-neon",
         "gemini-4-hydrogen",
         "gemini-4-carbon",
         "gemini-4-argon",
@@ -74,6 +76,7 @@
       ]
     },
     "knownModels": [
+      "gemini-4-neon",
       "gemini-4-hydrogen",
       "gemini-4-carbon",
       "gemini-4-argon",
@@ -94,17 +97,115 @@
     ]
   },
   "pricing": {
-    "updatedAt": "2026-11-15",
+    "updatedAt": "2026-12-01",
     "currency": "USD",
     "unit": "per_million_tokens",
+    "redirects": [
+      {
+        "source": "makersuite",
+        "model": "gemini-2.5-pro",
+        "target": "gemini-3.8-flash",
+        "effectiveFrom": "2026-12-01"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-2.5-flash",
+        "target": "gemini-3.5-flash-lite",
+        "effectiveFrom": "2026-12-01"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-3.7-flash",
+        "target": "gemini-3.8-flash",
+        "effectiveFrom": "2026-10-08"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-3.5-flash",
+        "target": "gemini-3.6-flash",
+        "effectiveFrom": "2026-10-08"
+      }
+    ],
     "entries": [
       {
         "source": "vertexai",
+        "model": "gemini-4-neon",
+        "tier": "standard",
+        "input": 3,
+        "cachedInput": 0.15,
+        "output": 15,
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
+      },
+      {
+        "source": "vertexai",
+        "model": "gemini-4-neon",
+        "tier": "flex",
+        "input": 1.5,
+        "cachedInput": 0.075,
+        "output": 7.5,
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
+      },
+      {
+        "source": "vertexai",
+        "model": "gemini-4-neon",
+        "tier": "priority",
+        "input": 5.4,
+        "cachedInput": 0.27,
+        "output": 27,
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-4-neon",
+        "tier": "standard",
+        "input": 3,
+        "cachedInput": 0.15,
+        "output": 15,
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-4-neon",
+        "tier": "flex",
+        "input": 1.5,
+        "cachedInput": 0.075,
+        "output": 7.5,
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-4-neon",
+        "tier": "priority",
+        "input": 5.4,
+        "cachedInput": 0.27,
+        "output": 27,
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      {
+        "source": "vertexai",
         "model": "gemini-4-hydrogen",
         "tier": "standard",
         "input": 1.5,
         "cachedInput": 0.075,
         "output": 7.5,
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
+      },
+      {
+        "source": "vertexai",
+        "model": "gemini-4-hydrogen",
+        "tier": "flex",
+        "input": 0.75,
+        "cachedInput": 0.0375,
+        "output": 3.75,
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
+      },
+      {
+        "source": "vertexai",
+        "model": "gemini-4-hydrogen",
+        "tier": "priority",
+        "input": 2.7,
+        "cachedInput": 0.135,
+        "output": 13.5,
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -126,6 +227,15 @@
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
+        "source": "makersuite",
+        "model": "gemini-4-hydrogen",
+        "tier": "priority",
+        "input": 2.7,
+        "cachedInput": 0.135,
+        "output": 13.5,
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      {
         "source": "vertexai",
         "model": "gemini-4-carbon",
         "tier": "standard",
@@ -133,12 +243,42 @@
         "cachedInput": 0.1,
         "output": 10,
         "validUntil": "2026-11-30",
-        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
         "afterExpiry": {
           "input": 4,
           "cachedInput": 0.2,
           "output": 20
-        }
+        },
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
+      },
+      {
+        "source": "vertexai",
+        "model": "gemini-4-carbon",
+        "tier": "flex",
+        "input": 1,
+        "cachedInput": 0.05,
+        "output": 5,
+        "validUntil": "2026-11-30",
+        "afterExpiry": {
+          "input": 2,
+          "cachedInput": 0.1,
+          "output": 10
+        },
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
+      },
+      {
+        "source": "vertexai",
+        "model": "gemini-4-carbon",
+        "tier": "priority",
+        "input": 3.6,
+        "cachedInput": 0.18,
+        "output": 18,
+        "validUntil": "2026-11-30",
+        "afterExpiry": {
+          "input": 7.2,
+          "cachedInput": 0.36,
+          "output": 36
+        },
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
         "source": "makersuite",
@@ -148,12 +288,12 @@
         "cachedInput": 0.1,
         "output": 10,
         "validUntil": "2026-11-30",
-        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
         "afterExpiry": {
           "input": 4,
           "cachedInput": 0.2,
           "output": 20
-        }
+        },
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
         "source": "makersuite",
@@ -163,12 +303,27 @@
         "cachedInput": 0.05,
         "output": 5,
         "validUntil": "2026-11-30",
-        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
         "afterExpiry": {
           "input": 2,
           "cachedInput": 0.1,
           "output": 10
-        }
+        },
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-4-carbon",
+        "tier": "priority",
+        "input": 3.6,
+        "cachedInput": 0.18,
+        "output": 18,
+        "validUntil": "2026-11-30",
+        "afterExpiry": {
+          "input": 7.2,
+          "cachedInput": 0.36,
+          "output": 36
+        },
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
         "source": "vertexai",
@@ -177,13 +332,13 @@
         "input": 2,
         "cachedInput": 0.1,
         "output": 10,
-        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
         "validUntil": "2026-11-30",
         "afterExpiry": {
           "input": 4,
           "cachedInput": 0.2,
           "output": 20
-        }
+        },
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
         "source": "vertexai",
@@ -192,13 +347,73 @@
         "input": 1,
         "cachedInput": 0.05,
         "output": 5,
-        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
         "validUntil": "2026-11-30",
         "afterExpiry": {
           "input": 2,
           "cachedInput": 0.1,
           "output": 10
-        }
+        },
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
+      },
+      {
+        "source": "vertexai",
+        "model": "gemini-4-argon",
+        "tier": "priority",
+        "input": 3.6,
+        "cachedInput": 0.18,
+        "output": 18,
+        "validUntil": "2026-11-30",
+        "afterExpiry": {
+          "input": 7.2,
+          "cachedInput": 0.36,
+          "output": 36
+        },
+        "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-4-argon",
+        "tier": "standard",
+        "input": 2,
+        "cachedInput": 0.1,
+        "output": 10,
+        "validUntil": "2026-11-30",
+        "afterExpiry": {
+          "input": 4,
+          "cachedInput": 0.2,
+          "output": 20
+        },
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-4-argon",
+        "tier": "flex",
+        "input": 1,
+        "cachedInput": 0.05,
+        "output": 5,
+        "validUntil": "2026-11-30",
+        "afterExpiry": {
+          "input": 2,
+          "cachedInput": 0.1,
+          "output": 10
+        },
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      {
+        "source": "makersuite",
+        "model": "gemini-4-argon",
+        "tier": "priority",
+        "input": 3.6,
+        "cachedInput": 0.18,
+        "output": 18,
+        "validUntil": "2026-11-30",
+        "afterExpiry": {
+          "input": 7.2,
+          "cachedInput": 0.36,
+          "output": 36
+        },
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
         "source": "vertexai",
@@ -208,6 +423,11 @@
         "cachedInput": 0.075,
         "output": 3.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 1.5,
+          "cachedInput": 0.15,
+          "output": 7.5
+        },
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -218,6 +438,11 @@
         "cachedInput": 0.0375,
         "output": 1.875,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 0.75,
+          "cachedInput": 0.075,
+          "output": 3.75
+        },
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -228,6 +453,11 @@
         "cachedInput": 0.135,
         "output": 6.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 2.7,
+          "cachedInput": 0.27,
+          "output": 13.5
+        },
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -238,6 +468,11 @@
         "cachedInput": 0.075,
         "output": 3.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 1.5,
+          "cachedInput": 0.15,
+          "output": 7.5
+        },
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -248,6 +483,11 @@
         "cachedInput": 0.0375,
         "output": 1.875,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 0.75,
+          "cachedInput": 0.075,
+          "output": 3.75
+        },
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -258,6 +498,11 @@
         "cachedInput": 0.135,
         "output": 6.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 2.7,
+          "cachedInput": 0.27,
+          "output": 13.5
+        },
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -268,6 +513,11 @@
         "cachedInput": 0.075,
         "output": 3.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 1.5,
+          "cachedInput": 0.15,
+          "output": 7.5
+        },
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -278,6 +528,11 @@
         "cachedInput": 0.0375,
         "output": 1.875,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 0.75,
+          "cachedInput": 0.075,
+          "output": 3.75
+        },
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -288,6 +543,11 @@
         "cachedInput": 0.135,
         "output": 6.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 2.7,
+          "cachedInput": 0.27,
+          "output": 13.5
+        },
         "sourceUrl": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
       },
       {
@@ -479,52 +739,32 @@
       },
       {
         "source": "makersuite",
-        "model": "gemini-4-argon",
+        "model": "gemini-3.8-flash",
         "tier": "standard",
-        "input": 2,
-        "cachedInput": 0.1,
-        "output": 10,
-        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-        "validUntil": "2026-11-30",
+        "input": 0.75,
+        "cachedInput": 0.075,
+        "output": 3.75,
+        "validUntil": "2026-12-31",
         "afterExpiry": {
-          "input": 4,
-          "cachedInput": 0.2,
-          "output": 20
-        }
+          "input": 1.5,
+          "cachedInput": 0.15,
+          "output": 7.5
+        },
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
         "source": "makersuite",
-        "model": "gemini-4-argon",
+        "model": "gemini-3.8-flash",
         "tier": "flex",
-        "input": 1,
-        "cachedInput": 0.05,
-        "output": 5,
-        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-        "validUntil": "2026-11-30",
+        "input": 0.375,
+        "cachedInput": 0.0375,
+        "output": 1.875,
+        "validUntil": "2026-12-31",
         "afterExpiry": {
-          "input": 2,
-          "cachedInput": 0.1,
-          "output": 10
-        }
-      },
-      {
-        "source": "makersuite",
-        "model": "gemini-3.8-flash",
-        "tier": "standard",
-        "input": 0.75,
-        "cachedInput": 0.075,
-        "output": 3.75,
-        "validUntil": "2026-12-31",
-        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
-      },
-      {
-        "source": "makersuite",
-        "model": "gemini-3.8-flash",
-        "tier": "flex",
-        "input": 0.375,
-        "cachedInput": 0.0375,
-        "output": 1.875,
-        "validUntil": "2026-12-31",
+          "input": 0.75,
+          "cachedInput": 0.075,
+          "output": 3.75
+        },
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
@@ -535,6 +775,11 @@
         "cachedInput": 0.135,
         "output": 6.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 2.7,
+          "cachedInput": 0.27,
+          "output": 13.5
+        },
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
@@ -545,6 +790,11 @@
         "cachedInput": 0.075,
         "output": 3.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 1.5,
+          "cachedInput": 0.15,
+          "output": 7.5
+        },
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
@@ -555,6 +805,11 @@
         "cachedInput": 0.0375,
         "output": 1.875,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 0.75,
+          "cachedInput": 0.075,
+          "output": 3.75
+        },
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
@@ -565,6 +820,11 @@
         "cachedInput": 0.135,
         "output": 6.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 2.7,
+          "cachedInput": 0.27,
+          "output": 13.5
+        },
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
@@ -575,6 +835,11 @@
         "cachedInput": 0.075,
         "output": 3.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 1.5,
+          "cachedInput": 0.15,
+          "output": 7.5
+        },
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
@@ -585,6 +850,11 @@
         "cachedInput": 0.0375,
         "output": 1.875,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 0.75,
+          "cachedInput": 0.075,
+          "output": 3.75
+        },
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
@@ -595,6 +865,11 @@
         "cachedInput": 0.135,
         "output": 6.75,
         "validUntil": "2026-12-31",
+        "afterExpiry": {
+          "input": 2.7,
+          "cachedInput": 0.27,
+          "output": 13.5
+        },
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       {
